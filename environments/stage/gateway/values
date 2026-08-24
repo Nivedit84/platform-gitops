@@ -1,0 +1,4 @@
+replicas: 3
+image:
+	repository: ecr-repo-link
+	tag: abc123

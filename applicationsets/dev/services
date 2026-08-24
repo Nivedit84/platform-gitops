@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+	name: dev-services
+spec:
+	generators:
+		git:
+			repoURL: github-gitops-url
+			revision: main
+			directories:		
+				- path: environments/dev/*
+	template:
+		metadata:
+			name: '{{path.basename}}-dev'
+		spec:
+			project: default
+			sources:
+				- repoURL: jfrog-url
+				  chart: '{{path.basename}}'
+				  targetRevision: 1.0.0
+				  helm:
+					valueFrom:
+						- $values/environments/dev/{{path.basename}}/values.yaml
+				- repoURL: github-url
+				  ref: values
+				  targetRevision: main 
+			destination:
+				server: eks-dev
+				namespace: '{{path.basename}}'
